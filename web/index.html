@@ -3,458 +3,769 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>声遇 EchoMeet · 科研控制台与眼镜模拟器（网页演示版）</title>
+<title>声遇 EchoMeet · 让声音被看见</title>
 <style>
-  :root {
-    --bg: #10151d;
-    --panel: #171e29;
-    --panel-2: #1d2635;
-    --border: #2a3547;
-    --text: #dce4f0;
-    --muted: #8b98ad;
-    --green: #4cc38a;
-    --amber: #f5a623;
-    --red: #e5534b;
-    --blue: #4c9af8;
-    --violet: #a78bfa;
-    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-    font-size: 14px;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
 
-  /* ---------- 顶栏 ---------- */
-  header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 20px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    flex-wrap: wrap;
-  }
-  .logo {
-    width: 34px; height: 34px;
-    border-radius: 9px;
-    background: linear-gradient(135deg, #274b8f 0%, #4c9af8 100%);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; font-weight: 700; color: #fff;
-    flex-shrink: 0;
-  }
-  .brand { display: flex; flex-direction: column; }
-  .brand b { font-size: 16px; letter-spacing: 0.5px; }
-  .brand span { font-size: 12px; color: var(--muted); }
-  .header-tags { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
-  .tag {
-    font-size: 12px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    background: var(--panel-2);
-    white-space: nowrap;
-  }
-  .tag.sim { color: var(--amber); border-color: rgba(245,166,35,.45); background: rgba(245,166,35,.08); font-weight: 600; }
-  .tag.proto { color: var(--blue); border-color: rgba(76,154,248,.4); }
-  .tag.hw { color: var(--muted); }
+:root {
+  --bg: #0a0e1a;
+  --bg-glow: #0d1424;
+  --panel: #111827;
+  --panel-2: #151f32;
+  --border: #243350;
+  --border-soft: #1c2942;
+  --text: #e8edf7;
+  --muted: #7d8ba5;
+  --faint: #4a5670;
+  --accent: #38bdf8;
+  --accent-deep: #0ea5e9;
+  --amber: #fbbf24;
+  --green: #34d399;
+  --violet: #a78bfa;
+  --red: #f87171;
+  --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
 
-  /* ---------- 主布局 ---------- */
-  main {
-    flex: 1;
-    display: grid;
-    grid-template-columns: minmax(430px, 5fr) minmax(430px, 6fr);
-    gap: 14px;
-    padding: 14px 20px;
-    align-items: stretch;
-  }
-  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
 
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    min-height: 640px;
-  }
-  .panel-head {
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-    background: var(--panel-2);
-  }
-  .panel-head h2 { font-size: 15px; font-weight: 600; }
-  .panel-head .sub { font-size: 12px; color: var(--muted); }
-  .panel-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; }
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 52px 32px 40px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-soft);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(56,189,248,.13), transparent),
+    radial-gradient(ellipse 40% 50% at 85% 110%, rgba(167,139,250,.07), transparent),
+    var(--bg);
+}
+.hero-rings {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: .5;
+}
+.hero-rings span {
+  position: absolute;
+  border: 1px solid rgba(56,189,248,.12);
+  border-radius: 50%;
+  animation: ring-pulse 7s ease-in-out infinite;
+}
+.hero-rings span:nth-child(1) { width: 420px; height: 420px; }
+.hero-rings span:nth-child(2) { width: 640px; height: 640px; animation-delay: 1.4s; }
+.hero-rings span:nth-child(3) { width: 880px; height: 880px; animation-delay: 2.8s; }
+@keyframes ring-pulse {
+  0%, 100% { transform: scale(1); opacity: .5; }
+  50% { transform: scale(1.06); opacity: .9; }
+}
 
-  .banner {
-    border-radius: 9px;
-    padding: 9px 12px;
-    font-size: 12.5px;
-    background: rgba(245,166,35,.09);
-    border: 1px solid rgba(245,166,35,.4);
-    color: var(--amber);
-    text-align: center;
-  }
+.hero-inner { position: relative; max-width: 860px; margin: 0 auto; }
+.hero-logo {
+  width: 72px; height: 72px;
+  margin: 0 auto 18px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; font-weight: 700; color: #fff;
+}
+.hero h1 {
+  font-size: 34px; font-weight: 700; letter-spacing: 1px;
+}
+.hero h1 .en {
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero .tagline {
+  margin-top: 10px;
+  font-size: 16px;
+  color: var(--muted);
+}
+.hero .tagline b { color: var(--text); font-weight: 500; }
+.hero-badges {
+  margin-top: 22px;
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: rgba(17,24,39,.7);
+  backdrop-filter: blur(6px);
+}
+.badge .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: blink 2.4s ease-in-out infinite;
+}
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.badge.amber { color: var(--amber); border-color: rgba(251,191,36,.35); }
+.badge.amber .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.badge.cyan { color: var(--accent); border-color: rgba(56,189,248,.35); }
+.badge.violet { color: var(--violet); border-color: rgba(167,139,250,.35); }
+.badge.gray { color: var(--muted); }
+.badge.gray .dot { background: var(--faint); box-shadow: none; animation: none; }
 
-  .section-title {
-    font-size: 12.5px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+/* ---------- 布局 ---------- */
+main {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 28px 40px;
+  display: grid;
+  grid-template-columns: minmax(420px, 7fr) minmax(420px, 8fr);
+  gap: 20px;
+}
+@media (max-width: 1080px) { main { grid-template-columns: 1fr; } }
 
-  /* ---------- 会话控制 ---------- */
-  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  button {
-    font: inherit;
-    padding: 8px 16px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
-    cursor: pointer;
-    transition: all .15s;
-    white-space: nowrap;
-  }
-  button:hover:not(:disabled) { border-color: var(--blue); color: #fff; }
-  button.primary { background: #2b5fb8; border-color: #3a74d6; color: #fff; font-weight: 600; }
-  button.primary:hover:not(:disabled) { background: #3570d1; }
-  button.danger { border-color: rgba(229,83,75,.5); color: #f19a95; }
-  button.danger:hover:not(:disabled) { background: rgba(229,83,75,.15); }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  select {
-    font: inherit;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
-    cursor: pointer;
-  }
-  .session-line { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(56,189,248,.4), transparent);
+}
+.panel-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.panel-head .icon {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  background: rgba(56,189,248,.12);
+  border: 1px solid rgba(56,189,248,.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.panel-head .icon.v { background: rgba(167,139,250,.12); border-color: rgba(167,139,250,.25); }
+.panel-head h2 { font-size: 16px; font-weight: 700; }
+.panel-head .sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.panel-head .live {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11.5px; color: var(--faint);
+  font-family: var(--mono);
+}
+.panel-head .live .ld { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+.panel-head .live.on { color: var(--green); }
+.panel-head .live.on .ld { background: var(--green); box-shadow: 0 0 10px var(--green); animation: blink 1.4s infinite; }
+.panel-body {
+  padding: 16px 20px 20px;
+  display: flex; flex-direction: column; gap: 16px;
+  flex: 1; min-height: 0;
+}
 
-  /* ---------- 计数卡 ---------- */
-  .counters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-  @media (max-width: 640px) { .counters { grid-template-columns: repeat(3, 1fr); } }
-  .counter {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 8px 10px;
-    text-align: center;
-  }
-  .counter .num { font-size: 20px; font-weight: 700; font-family: var(--mono); }
-  .counter .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .counter.c-audio .num { color: var(--blue); }
-  .counter.c-imu .num { color: var(--violet); }
-  .counter.c-doa .num { color: var(--amber); }
-  .counter.c-cam .num { color: var(--green); }
-  .counter.c-dev .num { color: var(--red); }
+.notice {
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  display: flex; gap: 10px; align-items: flex-start;
+  background: rgba(251,191,36,.06);
+  border: 1px solid rgba(251,191,36,.28);
+  color: #d9b96c;
+}
+.notice .ic { flex-shrink: 0; margin-top: 1px; }
 
-  .doa-readout {
-    font-family: var(--mono);
-    font-size: 13px;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .doa-readout .val { font-size: 22px; font-weight: 700; color: var(--amber); min-width: 86px; }
-  .doa-readout .note { color: var(--muted); font-size: 12px; }
+.sec-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+.sec-title::after { content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+.sec-title .n {
+  font-family: var(--mono);
+  color: var(--faint);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+}
 
-  /* ---------- 表格 ---------- */
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 500; font-size: 12px; background: var(--panel-2); }
-  tr:last-child td { border-bottom: none; }
-  td.mono { font-family: var(--mono); font-size: 12px; }
-  .pill {
-    display: inline-block;
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-family: var(--mono);
-    border: 1px solid var(--border);
-  }
-  .pill.gray { color: var(--muted); }
-  .pill.amber { color: var(--amber); border-color: rgba(245,166,35,.45); background: rgba(245,166,35,.08); }
-  .pill.red { color: var(--red); border-color: rgba(229,83,75,.45); background: rgba(229,83,75,.08); }
-  .pill.green { color: var(--green); border-color: rgba(76,195,138,.45); background: rgba(76,195,138,.08); }
-  .pill.violet { color: var(--violet); border-color: rgba(167,139,250,.45); }
-  .pill.blue { color: var(--blue); border-color: rgba(76,154,248,.45); }
+/* ---------- 控制区 ---------- */
+.controls {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+}
+button {
+  font: inherit;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: all .18s;
+  font-weight: 500;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+button:active:not(:disabled) { transform: translateY(0); }
+button.primary {
+  background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+  border: none; color: #fff; font-weight: 600;
+  box-shadow: 0 4px 16px rgba(14,165,233,.25);
+}
+button.primary:hover:not(:disabled) { box-shadow: 0 6px 22px rgba(14,165,233,.4); }
+button.stop { border-color: rgba(248,113,113,.4); color: #f19a9a; }
+button.stop:hover:not(:disabled) { background: rgba(248,113,113,.1); }
+button:disabled { opacity: .35; cursor: not-allowed; transform: none !important; }
 
-  .table-wrap {
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    overflow: auto;
-    max-height: 210px;
-  }
+.scenario-picker {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto;
+}
+.chip {
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.chip:hover { color: var(--text); border-color: var(--faint); }
+.chip.active {
+  color: var(--accent);
+  border-color: rgba(56,189,248,.5);
+  background: rgba(56,189,248,.1);
+  font-weight: 600;
+}
+.chip:disabled { opacity: .35; cursor: not-allowed; }
 
-  /* ---------- 事件流 & 日志 ---------- */
-  .stream-wrap, .log-wrap {
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    background: #0d1117;
-    font-family: var(--mono);
-    font-size: 11.5px;
-    overflow: auto;
-    padding: 8px 10px;
-    line-height: 1.65;
-  }
-  .stream-wrap { height: 170px; }
-  .log-wrap { height: 150px; }
-  .stream-row { display: flex; gap: 10px; white-space: nowrap; }
-  .stream-row .t { color: #55617a; }
-  .stream-row .id { color: var(--blue); }
-  .stream-row .typ { font-weight: 700; }
-  .typ.audio_frame { color: var(--blue); }
-  .typ.imu_pose { color: var(--violet); }
-  .typ.doa_estimate { color: var(--amber); }
-  .typ.camera_frame_ref { color: var(--green); }
-  .typ.device_status { color: var(--red); }
-  .stream-row .extra { color: var(--muted); }
-  .log-line .lv-INFO { color: var(--green); }
-  .log-line .lv-WARN { color: var(--amber); }
-  .log-line .lv-ERROR { color: var(--red); }
+.session-line {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  padding: 9px 13px;
+  background: var(--bg-glow);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.session-line .led { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex-shrink: 0; }
+.session-line.on .led { background: var(--green); box-shadow: 0 0 8px var(--green); animation: blink 1.6s infinite; }
+.session-line .em { color: var(--accent); }
 
-  /* ---------- HUD ---------- */
-  .hud-body { align-items: stretch; }
-  .hud-main { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; }
-  @media (max-width: 720px) { .hud-main { grid-template-columns: 1fr; } }
-  .radar-card {
-    background: #0d1117;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 10px;
-    position: relative;
-    min-height: 380px;
-  }
-  .radar-card .corner-tag {
-    position: absolute; top: 10px; left: 12px;
-    font-size: 11px; color: var(--amber);
-    font-family: var(--mono);
-  }
-  .radar-card .corner-tag2 {
-    position: absolute; bottom: 10px; right: 12px;
-    font-size: 11px; color: var(--muted);
-    font-family: var(--mono);
-  }
-  #radar { width: 100%; height: 100%; max-height: 430px; }
+/* ---------- 计数 ---------- */
+.counters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+@media (max-width: 680px) { .counters { grid-template-columns: repeat(3, 1fr); } }
+.counter {
+  background: var(--bg-glow);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 10px 8px 9px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .3s;
+}
+.counter::before {
+  content: "";
+  position: absolute; top: 0; left: 20%; right: 20%; height: 1.5px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background .3s;
+}
+.counter.hot.c-audio::before { background: var(--accent); }
+.counter.hot.c-imu::before { background: var(--violet); }
+.counter.hot.c-doa::before { background: var(--amber); }
+.counter.hot.c-cam::before { background: var(--green); }
+.counter.hot.c-dev::before { background: var(--red); }
+.counter.hot.c-audio { border-color: rgba(56,189,248,.4); }
+.counter.hot.c-imu { border-color: rgba(167,139,250,.4); }
+.counter.hot.c-doa { border-color: rgba(251,191,36,.4); }
+.counter.hot.c-cam { border-color: rgba(52,211,153,.4); }
+.counter.hot.c-dev { border-color: rgba(248,113,113,.4); }
+.counter .num { font-family: var(--mono); font-size: 22px; font-weight: 700; transition: color .3s; }
+.counter.hot.c-audio .num { color: var(--accent); }
+.counter.hot.c-imu .num { color: var(--violet); }
+.counter.hot.c-doa .num { color: var(--amber); }
+.counter.hot.c-cam .num { color: var(--green); }
+.counter.hot.c-dev .num { color: var(--red); }
+.counter .lbl { font-size: 10.5px; color: var(--muted); margin-top: 3px; letter-spacing: .5px; }
 
-  .subtitle-card {
-    background: #0d1117;
-    border: 1px dashed var(--border);
-    border-radius: 9px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 18px;
-    gap: 10px;
-    min-height: 380px;
-  }
-  .subtitle-card h3 { font-size: 14px; color: var(--text); }
-  .subtitle-card p { font-size: 12.5px; color: var(--muted); line-height: 1.8; }
-  .subtitle-mock {
-    width: 90%;
-    border-top: 1px solid var(--border);
-    padding-top: 14px;
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .hud-status {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--muted);
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 9px 12px;
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .hud-status b { color: var(--text); font-weight: 600; }
+/* ---------- DOA 读数 ---------- */
+.doa-card {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--bg-glow);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.doa-dial {
+  position: relative;
+  width: 74px; height: 74px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  background: radial-gradient(circle, rgba(56,189,248,.06), transparent 70%);
+}
+.doa-dial .needle {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 2.5px; height: 30px;
+  background: linear-gradient(to top, var(--amber), rgba(251,191,36,.2));
+  border-radius: 2px;
+  transform-origin: bottom center;
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.doa-dial .needle::after {
+  content: "";
+  position: absolute; top: -5px; left: 50%;
+  transform: translateX(-50%);
+  border: 4.5px solid transparent;
+  border-bottom: 7px solid var(--amber);
+}
+.doa-dial .hub {
+  position: absolute; left: 50%; top: 50%;
+  width: 8px; height: 8px;
+  background: var(--amber);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.doa-info { flex: 1; }
+.doa-info .row1 { display: flex; align-items: baseline; gap: 10px; }
+.doa-info .val {
+  font-family: var(--mono);
+  font-size: 27px; font-weight: 700;
+  color: var(--amber);
+  min-width: 92px;
+}
+.doa-info .desc { font-size: 12.5px; color: var(--muted); }
+.doa-info .row2 { font-size: 11.5px; color: var(--faint); margin-top: 3px; font-family: var(--mono); }
 
-  /* ---------- 页脚 ---------- */
-  footer {
-    padding: 12px 20px;
-    border-top: 1px solid var(--border);
-    background: var(--panel);
-    font-size: 12px;
-    color: var(--muted);
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-    line-height: 1.7;
-  }
-  footer b { color: var(--text); }
-  .legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-  .legend .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+/* ---------- 事件流 / 日志 ---------- */
+.console-box {
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: #070b14;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.7;
+  overflow: auto;
+  padding: 10px 12px;
+}
+.console-box::-webkit-scrollbar { width: 8px; }
+.console-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.console-box::-webkit-scrollbar-track { background: transparent; }
+.stream-box { height: 168px; }
+.log-box { height: 132px; }
+.srow { display: flex; gap: 12px; white-space: nowrap; animation: row-in .3s ease; }
+@keyframes row-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.srow .t { color: var(--faint); }
+.srow .id { color: var(--accent); }
+.srow .typ { font-weight: 700; min-width: 118px; }
+.typ.audio_frame { color: var(--accent); }
+.typ.imu_pose { color: var(--violet); }
+.typ.doa_estimate { color: var(--amber); }
+.typ.camera_frame_ref { color: var(--green); }
+.typ.device_status { color: var(--red); }
+.srow .seq { color: var(--faint); }
+.srow .extra { color: var(--muted); }
+.log-line .lv { font-weight: 700; }
+.log-line .lv-INFO { color: var(--green); }
+.log-line .lv-WARN { color: var(--amber); }
+.log-line .lv-ERROR { color: var(--red); }
+.log-line .t { color: var(--faint); }
+.log-line .msg { color: var(--muted); }
+
+/* ---------- 设备表 ---------- */
+.table-wrap {
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  overflow: auto;
+}
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th {
+  padding: 8px 12px;
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  background: var(--bg-glow);
+  position: sticky; top: 0;
+}
+td { padding: 9px 12px; border-top: 1px solid var(--border-soft); }
+td .dev { display: flex; align-items: center; gap: 9px; }
+td .dev .ic {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+td .note { color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--mono);
+  letter-spacing: .5px;
+}
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.gray { color: var(--muted); background: rgba(125,139,165,.08); border: 1px solid rgba(125,139,165,.2); }
+.pill.amber { color: var(--amber); background: rgba(251,191,36,.07); border: 1px solid rgba(251,191,36,.25); }
+
+/* ---------- HUD ---------- */
+.hud-main { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; flex: 1; }
+@media (max-width: 760px) { .hud-main { grid-template-columns: 1fr; } }
+
+.radar-shell {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(56,189,248,.05), transparent 65%),
+    #070b14;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 420px;
+}
+.radar-topbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 11.5px;
+  font-family: var(--mono);
+  color: var(--muted);
+}
+.radar-topbar .l { display: flex; align-items: center; gap: 6px; }
+.radar-topbar .ld { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: blink 2s infinite; }
+.radar-topbar .r { margin-left: auto; color: var(--faint); }
+.radar-holder { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; min-height: 0; }
+#radar { width: 100%; height: 100%; max-height: 460px; }
+.radar-footbar {
+  display: flex; justify-content: space-between;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 11px;
+  color: var(--faint);
+  font-family: var(--mono);
+}
+
+.subtitle-shell {
+  background: #070b14;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 420px;
+}
+.sub-topbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px dashed var(--border-soft);
+  font-size: 11.5px; font-family: var(--mono); color: var(--muted);
+}
+.sub-topbar .r { margin-left: auto; color: var(--faint); }
+.sub-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  gap: 8px;
+}
+.sub-body .lock {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+.sub-body h3 { font-size: 15px; }
+.sub-body p { font-size: 12px; color: var(--muted); max-width: 300px; }
+.sub-preview {
+  width: 86%;
+  margin: 0 auto 16px;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 13px;
+  font-size: 11.5px;
+  color: var(--faint);
+  line-height: 1.9;
+}
+.sub-preview b { color: var(--muted); font-weight: 600; }
+
+.hud-status {
+  display: flex; gap: 18px; flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--bg-glow);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.hud-status b { color: var(--text); font-weight: 600; }
+.hud-status .sep { color: var(--faint); }
+
+/* ---------- 底部说明 ---------- */
+.footer-cards {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 28px 44px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.fcard {
+  background: var(--panel);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 16px 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.fcard b { color: var(--text); display: block; margin-bottom: 4px; font-size: 13px; }
+.fcard .lg { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+.fcard .lg span { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; }
+.fcard .lg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+.credits {
+  text-align: center;
+  padding: 0 28px 36px;
+  font-size: 11.5px;
+  color: var(--faint);
+  font-family: var(--mono);
+}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">遇</div>
-  <div class="brand">
-    <b>声遇 EchoMeet</b>
-    <span>面向听障群体的户外声源可视化科研平台 · 网页演示版</span>
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="hero-rings"><span></span><span></span><span></span></div>
+  <div class="hero-inner">
+    <div class="hero-logo">遇</div>
+    <h1>声遇 <span class="en">EchoMeet</span></h1>
+    <p class="tagline">让听障朋友在街头<b>看见声音的方向</b> —— 近眼声源雷达 · 对话字幕 · 交流辅助</p>
+    <div class="hero-badges">
+      <span class="badge"><span class="dot"></span>科研演示版在线</span>
+      <span class="badge amber"><span class="dot"></span>模拟模式 SIMULATED</span>
+      <span class="badge cyan">事件协议 1.0</span>
+      <span class="badge violet">P1 事件框架</span>
+      <span class="badge gray"><span class="dot"></span>硬件 PENDING</span>
+    </div>
   </div>
-  <div class="header-tags">
-    <span class="tag sim">模拟模式 SIMULATED</span>
-    <span class="tag proto">事件协议 1.0</span>
-    <span class="tag">软件 v0.2.0</span>
-    <span class="tag hw">硬件验收 PENDING_HARDWARE</span>
-  </div>
-</header>
+</section>
 
 <main>
   <!-- ============ 左：科研控制台 ============ -->
   <section class="panel">
     <div class="panel-head">
-      <h2>科研控制台</h2>
-      <span class="sub">Console · 统一事件流</span>
+      <div class="icon">⌘</div>
+      <div>
+        <h2>科研控制台</h2>
+        <div class="sub">Console · 统一事件流 · EventEnvelope</div>
+      </div>
+      <div class="live" id="live-badge"><span class="ld"></span><span id="live-text">STANDBY</span></div>
     </div>
     <div class="panel-body">
-      <div class="banner">模拟模式：本页面所有事件均为确定性合成数据（simulated），非实测结果。真实采集属 P2/P3/P5。</div>
+      <div class="notice"><span class="ic">◆</span><span>本页所有事件均为<b>确定性合成数据</b>（simulated）——方向/姿态不代表真实硬件测量；真实采集验收属 P2/P3/P5 硬件关卡。</span></div>
 
       <div class="controls">
-        <button id="btn-start" class="primary">开始模拟事件流</button>
-        <button id="btn-stop" class="danger" disabled>结束会话</button>
-        <select id="scenario-select" title="确定性测试场景">
-          <option value="demo">场景：演示流（音频+姿态+方向）</option>
-          <option value="moving">场景：单声源移动（-90° → +90°）</option>
-          <option value="imu">场景：IMU 逐步转头</option>
-          <option value="disconnect">场景：设备失联恢复</option>
-          <option value="expired">场景：过期事件（被总线拒绝）</option>
-        </select>
+        <button id="btn-start" class="primary">▶ 开始模拟事件流</button>
+        <button id="btn-stop" class="stop" disabled>■ 结束会话</button>
       </div>
-      <div class="session-line" id="session-line">会话：未开始（选择场景后点击「开始模拟事件流」）</div>
 
-      <div class="section-title">事件计数</div>
+      <div class="scenario-picker" id="scenario-picker">
+        <button class="chip active" data-sc="demo">演示流</button>
+        <button class="chip" data-sc="moving">声源移动</button>
+        <button class="chip" data-sc="imu">IMU 转头</button>
+        <button class="chip" data-sc="disconnect">设备失联</button>
+        <button class="chip" data-sc="expired">过期拒绝</button>
+      </div>
+
+      <div class="session-line" id="session-line"><span class="led"></span><span>会话未开始 —— 选择场景后点击「开始模拟事件流」</span></div>
+
+      <div class="sec-title"><span class="n">01</span>事件计数</div>
       <div class="counters">
-        <div class="counter c-audio"><div class="num" id="cnt-audio">0</div><div class="lbl">音频帧</div></div>
-        <div class="counter c-imu"><div class="num" id="cnt-imu">0</div><div class="lbl">姿态</div></div>
-        <div class="counter c-doa"><div class="num" id="cnt-doa">0</div><div class="lbl">方向估计</div></div>
-        <div class="counter c-cam"><div class="num" id="cnt-cam">0</div><div class="lbl">相机帧</div></div>
-        <div class="counter c-dev"><div class="num" id="cnt-dev">0</div><div class="lbl">设备状态</div></div>
+        <div class="counter c-audio" id="card-audio_frame"><div class="num" id="cnt-audio_frame">0</div><div class="lbl">音频帧</div></div>
+        <div class="counter c-imu" id="card-imu_pose"><div class="num" id="cnt-imu_pose">0</div><div class="lbl">姿态</div></div>
+        <div class="counter c-doa" id="card-doa_estimate"><div class="num" id="cnt-doa_estimate">0</div><div class="lbl">方向估计</div></div>
+        <div class="counter c-cam" id="card-camera_frame_ref"><div class="num" id="cnt-camera_frame_ref">0</div><div class="lbl">相机帧</div></div>
+        <div class="counter c-dev" id="card-device_status"><div class="num" id="cnt-device_status">0</div><div class="lbl">设备状态</div></div>
       </div>
 
-      <div class="doa-readout">
-        <span class="val" id="doa-val">--°</span>
-        <span>最近方向估计</span>
-        <span class="note" id="doa-note">等待事件 · 方位角 0° = 正前方，向左为正</span>
+      <div class="sec-title"><span class="n">02</span>方向读数</div>
+      <div class="doa-card">
+        <div class="doa-dial"><div class="needle" id="doa-needle" style="transform:translateX(-50%) translateY(-30px) rotate(0deg)"></div><div class="hub"></div></div>
+        <div class="doa-info">
+          <div class="row1">
+            <span class="val" id="doa-val">--</span>
+            <span class="desc">最近 DOA 估计</span>
+          </div>
+          <div class="row2" id="doa-note">等待事件 · 0° = 正前方 · 向左为正（右手系）</div>
+        </div>
       </div>
 
-      <div class="section-title">事件流</div>
-      <div class="stream-wrap" id="stream"></div>
+      <div class="sec-title"><span class="n">03</span>事件流</div>
+      <div class="console-box stream-box" id="stream"></div>
 
-      <div class="section-title">设备状态（只读探测）</div>
+      <div class="sec-title"><span class="n">04</span>设备状态（只读探测）</div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>设备</th><th>状态</th><th>说明</th></tr></thead>
           <tbody>
-            <tr><td>麦克风阵列 XVF3800</td><td><span class="pill gray">NOT_CONNECTED</span></td><td>未发现名称含 XVF3800 的输入端点；通道验证属 P2/G1</td></tr>
-            <tr><td>IMU WT901C-TTL</td><td><span class="pill gray">NOT_CONNECTED</span></td><td>串口未连接；WIT 协议解析属 P3/G2</td></tr>
-            <tr><td>摄像头</td><td><span class="pill amber">NOT_VERIFIED</span></td><td>实景预览属 P5；HUD 背景保持空状态</td></tr>
+            <tr>
+              <td><div class="dev"><span class="ic">🎙</span>麦克风阵列 XVF3800</div></td>
+              <td><span class="pill gray">NOT_CONNECTED</span></td>
+              <td><div class="note">未发现目标端点；四路原始通道验证属 P2 / G1</div></td>
+            </tr>
+            <tr>
+              <td><div class="dev"><span class="ic">📡</span>IMU WT901C-TTL</div></td>
+              <td><span class="pill gray">NOT_CONNECTED</span></td>
+              <td><div class="note">串口未连接；WIT 协议解析属 P3 / G2</div></td>
+            </tr>
+            <tr>
+              <td><div class="dev"><span class="ic">📷</span>摄像头</div></td>
+              <td><span class="pill amber">NOT_VERIFIED</span></td>
+              <td><div class="note">实景预览属 P5；HUD 背景保持空状态</div></td>
+            </tr>
           </tbody>
         </table>
       </div>
 
-      <div class="section-title">运行日志</div>
-      <div class="log-wrap" id="log"></div>
+      <div class="sec-title"><span class="n">05</span>运行日志</div>
+      <div class="console-box log-box" id="log"></div>
     </div>
   </section>
 
   <!-- ============ 右：眼镜 HUD 模拟器 ============ -->
   <section class="panel">
     <div class="panel-head">
-      <h2>眼镜 HUD 模拟器</h2>
-      <span class="sub">Glasses Simulator · 左眼雷达 / 右眼字幕</span>
+      <div class="icon v">◉</div>
+      <div>
+        <h2>眼镜 HUD 模拟器</h2>
+        <div class="sub">Glasses Simulator · 左眼雷达 / 右眼字幕</div>
+      </div>
+      <div class="live" id="hud-live"><span class="ld"></span><span id="hud-live-text">IDLE</span></div>
     </div>
-    <div class="panel-body hud-body">
-      <div class="banner">模拟模式 · 摄像头 NOT_VERIFIED · 背景为空状态（实景接入属 P5）</div>
+    <div class="panel-body">
+      <div class="notice"><span class="ic">◆</span><span>模拟模式 · 摄像头 NOT_VERIFIED · 背景为空状态（实景接入属 P5）。雷达方向点按事件<b>有效期自动消失</b>。</span></div>
+
       <div class="hud-main">
-        <div class="radar-card">
-          <span class="corner-tag">模拟模式（雷达）</span>
-          <canvas id="radar" width="640" height="640"></canvas>
-          <span class="corner-tag2">0° 正前方 · 向左为正</span>
+        <div class="radar-shell">
+          <div class="radar-topbar">
+            <span class="l"><span class="ld"></span>LEFT-EYE RADAR</span>
+            <span class="r">array 坐标系</span>
+          </div>
+          <div class="radar-holder"><canvas id="radar" width="720" height="720"></canvas></div>
+          <div class="radar-footbar"><span>0° 正前方 · 向左为正</span><span id="radar-count">POINTS: 0</span></div>
         </div>
-        <div class="subtitle-card">
-          <h3>字幕区（右眼）</h3>
-          <p>尚未启用（V2.0 计划）<br>本阶段不实现语音识别；<br>不显示任何伪造字幕。</p>
-          <div class="subtitle-mock">
+
+        <div class="subtitle-shell">
+          <div class="sub-topbar">
+            <span>RIGHT-EYE SUBTITLES</span>
+            <span class="r">V2.0 计划</span>
+          </div>
+          <div class="sub-body">
+            <div class="lock">🔒</div>
+            <h3>字幕区尚未启用</h3>
+            <p>本阶段不实现语音识别；<br>不显示任何伪造字幕。</p>
+          </div>
+          <div class="sub-preview">
             <b>拟议布局（V2.0）</b><br>
-            一至两行中文 + 方向/说话者编号；<br>
-            低置信度不强行绑定具体人物；<br>
-            呼唤提醒（紫色气泡）经确认后展示。
+            · 一至两行中文 + 方向 / 可信说话者编号<br>
+            · 低置信度不强行绑定具体人物<br>
+            · 呼唤提醒（紫色气泡）经镜腿确认后展示<br>
+            · 语速 / 停顿线索作为可关闭扩展
           </div>
         </div>
       </div>
+
       <div class="hud-status">
-        <span>会话：<b id="hud-session">未开始</b></span>
-        <span>数据源：<b id="hud-mode">simulated</b></span>
-        <span>雷达方向点：<b id="hud-points">0</b></span>
-        <span>协议 <b>1.0</b> · 软件 <b>v0.2.0</b></span>
+        <span>会话 <b id="hud-session">未开始</b></span>
+        <span class="sep">|</span>
+        <span>数据源 <b id="hud-mode">simulated</b></span>
+        <span class="sep">|</span>
+        <span>雷达方向点 <b id="hud-points">0</b></span>
+        <span class="sep">|</span>
+        <span>协议 <b>1.0</b></span>
+        <span class="sep">|</span>
+        <span>软件 <b>v0.2.0</b></span>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div>
-    <b>诚实性声明</b><br>
-    本页面为 P1 统一事件框架的网页演示：事件模型与会话生命周期与桌面版一致（EventEnvelope schema 1.0），
-    全部方向/姿态数据来自确定性合成夹具（algorithm = sim-fixture），<b>不代表任何真实硬件测量结果</b>。
+<!-- ================= FOOTER ================= -->
+<section class="footer-cards">
+  <div class="fcard">
+    <b>◈ 诚实性声明</b>
+    本页面为 P1 统一事件框架的网页演示：事件模型与会话生命周期与桌面版一致（EventEnvelope schema 1.0）。全部方向/姿态数据来自确定性合成夹具（algorithm = sim-fixture），不代表任何真实硬件测量结果。
   </div>
-  <div class="legend">
-    <span><b>雷达图例</b></span>
-    <span><span class="dot" style="background:var(--amber)"></span>模拟声源方向点（按有效期自动消失）</span>
-    <span><span class="dot" style="background:var(--green)"></span>佩戴者（正前方）</span>
-    <span><span class="dot" style="background:var(--muted)"></span>距离未知（仅排布）</span>
+  <div class="fcard">
+    <b>◈ 工程进度</b>
+    P0 工程初始化 ✅ · P1 统一事件协议与三模式框架 ✅（120 项测试通过）· 网页成品界面 ✅ · P2–P7 接口全部预留 ✅。下一里程碑：XVF3800 四麦硬件验收（P2 / G1）。
+    <div class="lg">
+      <span><i style="background:var(--green)"></i>已完成</span>
+      <span><i style="background:var(--amber)"></i>模拟数据</span>
+      <span><i style="background:var(--faint)"></i>待硬件验证</span>
+    </div>
   </div>
-</footer>
+  <div class="fcard">
+    <b>◈ 雷达图例</b>
+    <div class="lg">
+      <span><i style="background:var(--amber)"></i>模拟声源方向点（有效期衰减）</span>
+      <span><i style="background:var(--green)"></i>佩戴者（正前方 0°）</span>
+      <span><i style="background:var(--faint)"></i>距离未知（仅排布）</span>
+    </div>
+    方位角 ±180° 环绕处理与桌面版 core.angles 语义一致。
+  </div>
+</section>
+
+<div class="credits">EchoMeet · 面向听障群体的户外多模态声源可视化科研平台 · 数智科创实验室竞赛培育项目 · 2026</div>
 
 <script>
 "use strict";
-/* =====================================================================
-   声遇 EchoMeet 网页演示版 —— 与桌面版 P1 同构的迷你事件框架
-   - SessionManager：单活动会话、显式结束
-   - EventBus：过期拒绝 / 序号递增 / 模式守卫
-   - 确定性场景：event_id 由 (scenario, index) 派生（SHA-like 简化为稳定哈希）
-   ===================================================================== */
-
+/* ============ 与桌面版 P1 同构的迷你事件框架 ============ */
 const nowNs = () => Math.round(performance.now() * 1e6);
 
-/* ---------- 确定性 event_id：FNV-1a 32bit（同一输入恒定输出） ---------- */
 function stableEventId(scenarioId, index) {
   let h = 0x811c9dc5;
   const s = "echomeet/" + scenarioId + "/" + index;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return "evt-" + h.toString(16).padStart(8, "0") + "-" + String(index).padStart(3, "0");
 }
 function stableSessionId() {
@@ -464,76 +775,67 @@ function stableSessionId() {
   return "sess-" + h.toString(16).padStart(8, "0");
 }
 
-/* ---------- 场景定义（与桌面版 scenarios.py 同构） ---------- */
-const TTL_DOA = 900;       // ms
-const TTL_AUDIO = 250;
-const TTL_IMU = 1200;
-
+const TTL_DOA = 900, TTL_AUDIO = 250, TTL_IMU = 1200;
 function wrap180(a) { let w = (a + 180) % 360; if (w < 0) w += 360; return w - 180; }
 
 const SCENARIOS = {
   demo: { name: "演示流", build() {
       const steps = [];
-      for (let i = 0; i < 12; i++) {
-        steps.push({ type: "audio_frame", offset: 100, ttl: TTL_AUDIO, extra: `ch=4 sr=16k n=1024` });
-        steps.push({ type: "imu_pose", offset: 0, ttl: TTL_IMU, yaw: wrap180(i * 3.2), extra: `yaw=${wrap180(i*3.2).toFixed(1)}°` });
-        steps.push({ type: "doa_estimate", offset: 0, ttl: TTL_DOA, az: wrap180(Math.sin(i / 2.1) * 110), extra: `reliability≈0.8` });
+      for (let i = 0; i < 14; i++) {
+        steps.push({ type: "audio_frame", offset: 100, ttl: TTL_AUDIO, extra: "ch=4 sr=16k n=1024" });
+        steps.push({ type: "imu_pose", offset: 0, ttl: TTL_IMU, yaw: wrap180(i * 3.2), extra: "yaw=" + wrap180(i*3.2).toFixed(1) + "°" });
+        steps.push({ type: "doa_estimate", offset: 0, ttl: TTL_DOA, az: wrap180(Math.sin(i / 2.1) * 110), extra: "reliability≈0.8" });
       }
-      steps.push({ type: "camera_frame_ref", offset: 400, ttl: null, extra: `1280×720` });
+      steps.push({ type: "camera_frame_ref", offset: 400, ttl: null, extra: "1280×720" });
       return steps;
     }},
   moving: { name: "单声源移动", build() {
-      const steps = []; const n = 9;
+      const steps = []; const n = 11;
       for (let i = 0; i < n; i++) {
         const az = -90 + (180 * i) / (n - 1);
-        steps.push({ type: "doa_estimate", offset: 160, ttl: TTL_DOA, az, extra: `移动中 ${az.toFixed(0)}°` });
+        steps.push({ type: "doa_estimate", offset: 150, ttl: TTL_DOA, az, extra: "移动中 " + az.toFixed(0) + "°" });
       }
-      steps.push({ type: "doa_estimate", offset: 160, ttl: TTL_DOA, az: 179, extra: "环绕边界 +179°" });
-      steps.push({ type: "doa_estimate", offset: 160, ttl: TTL_DOA, az: -179, extra: "环绕边界 -179°" });
+      steps.push({ type: "doa_estimate", offset: 150, ttl: TTL_DOA, az: 179, extra: "环绕边界 +179°" });
+      steps.push({ type: "doa_estimate", offset: 150, ttl: TTL_DOA, az: -179, extra: "环绕边界 -179°" });
       return steps;
     }},
   imu: { name: "IMU 逐步转头", build() {
       const steps = [];
-      for (let i = 1; i <= 12; i++) {
-        const yaw = wrap180(i * 16);
-        steps.push({ type: "imu_pose", offset: 140, ttl: TTL_IMU, yaw, extra: `yaw=${yaw.toFixed(1)}°（head 坐标系）` });
+      for (let i = 1; i <= 14; i++) {
+        const yaw = wrap180(i * 15);
+        steps.push({ type: "imu_pose", offset: 130, ttl: TTL_IMU, yaw, extra: "yaw=" + yaw.toFixed(1) + "°（head）" });
       }
       return steps;
     }},
   disconnect: { name: "设备失联恢复", build() {
       return [
-        { type: "device_status", offset: 300, ttl: null, state: "STREAMING",  extra: "模拟：四麦板正常出流" },
-        { type: "doa_estimate",  offset: 200, ttl: TTL_DOA, az: 35, extra: "出流中" },
+        { type: "device_status", offset: 300, ttl: null, state: "STREAMING", extra: "模拟：四麦板正常出流" },
+        { type: "doa_estimate", offset: 200, ttl: TTL_DOA, az: 35, extra: "出流中" },
         { type: "device_status", offset: 600, ttl: null, state: "DISCONNECTED", extra: "模拟：USB 断开" },
-        { type: "device_status", offset: 500, ttl: null, state: "ERROR",        extra: "模拟：读取超时" },
-        { type: "device_status", offset: 500, ttl: null, state: "DETECTED",     extra: "重新枚举到设备，能力未验证" },
-        { type: "doa_estimate",  offset: 300, ttl: TTL_DOA, az: -20, extra: "恢复出流（仍为模拟）" },
+        { type: "device_status", offset: 500, ttl: null, state: "ERROR", extra: "模拟：读取超时" },
+        { type: "device_status", offset: 500, ttl: null, state: "DETECTED", extra: "重新枚举到设备，能力未验证" },
+        { type: "doa_estimate", offset: 300, ttl: TTL_DOA, az: -20, extra: "恢复出流（仍为模拟）" },
       ];
     }},
-  expired: { name: "过期事件（演示总线拒绝）", build() {
+  expired: { name: "过期事件拒绝", build() {
       return [
-        { type: "doa_estimate", offset: 60, ttl: -1, az: 10, extra: "expires 已在过去 → 总线拒绝" },
-        { type: "doa_estimate", offset: 500, ttl: -1, az: 20, extra: "expires 已在过去 → 总线拒绝" },
+        { type: "doa_estimate", offset: 60, ttl: -1, az: 10, extra: "expires 已过期 → 总线拒绝" },
+        { type: "doa_estimate", offset: 500, ttl: -1, az: 20, extra: "expires 已过期 → 总线拒绝" },
         { type: "doa_estimate", offset: 500, ttl: 900, az: -35, extra: "正常 TTL 对照（可分发）" },
       ];
     }},
 };
 
 /* ---------- 会话与总线 ---------- */
-let session = null;            // {id, mode, active}
-let sessionCounter = 0;
-let currentScenario = "demo";
-let lastSeq = -1;
+let session = null, sessionCounter = 0, currentScenario = "demo", lastSeq = -1;
 const subscribers = [];
-
 const bus = {
   subscribe(fn) { subscribers.push(fn); },
   publish(env) {
     if (!session || !session.active) throw new Error("无活动会话，拒绝发布");
     if (env.session_id !== session.id) throw new Error("session_id 与当前会话不一致");
-    if (env.expires_at !== null && env.expires_at <= nowNs()) {
-      throw { name: "ExpiredEventError", message: `事件 ${env.event_id} 已过期，被总线拒绝` };
-    }
+    if (env.expires_at !== null && env.expires_at <= nowNs())
+      throw { name: "ExpiredEventError", message: "事件 " + env.event_id + " 已过期，被总线拒绝" };
     if (env.sequence <= lastSeq) throw new Error("sequence 必须严格递增");
     lastSeq = env.sequence;
     for (const fn of subscribers) { try { fn(env); } catch (e) { console.error(e); } }
@@ -541,21 +843,21 @@ const bus = {
   reset() { lastSeq = -1; }
 };
 
-/* ---------- UI 引用 ---------- */
+/* ---------- UI ---------- */
 const $ = id => document.getElementById(id);
 const el = {
-  start: $("btn-start"), stop: $("btn-stop"), sel: $("scenario-select"),
+  start: $("btn-start"), stop: $("btn-stop"),
   sessionLine: $("session-line"), stream: $("stream"), log: $("log"),
-  cnt: { audio_frame: $("cnt-audio"), imu_pose: $("cnt-imu"), doa_estimate: $("cnt-doa"), camera_frame_ref: $("cnt-cam"), device_status: $("cnt-dev") },
-  doaVal: $("doa-val"), doaNote: $("doa-note"),
-  hudSession: $("hud-session"), hudMode: $("hud-mode"), hudPoints: $("hud-points"),
+  live: $("live-badge"), liveText: $("live-text"), hudLive: $("hud-live"), hudLiveText: $("hud-live-text"),
+  doaVal: $("doa-val"), doaNote: $("doa-note"), doaNeedle: $("doa-needle"),
+  hudSession: $("hud-session"), hudMode: $("hud-mode"), hudPoints: $("hud-points"), radarCount: $("radar-count"),
 };
 
 function logLine(level, msg) {
   const t = new Date().toTimeString().slice(0, 8);
   const div = document.createElement("div");
   div.className = "log-line";
-  div.innerHTML = `<span class="t" style="color:#55617a">${t}</span> <span class="lv-${level}">${level}</span> ${msg}`;
+  div.innerHTML = '<span class="t">' + t + '</span> <span class="lv lv-' + level + '">' + level + '</span> <span class="msg">' + msg + '</span>';
   el.log.appendChild(div);
   while (el.log.children.length > 200) el.log.removeChild(el.log.firstChild);
   el.log.scrollTop = el.log.scrollHeight;
@@ -564,98 +866,155 @@ function logLine(level, msg) {
 function streamRow(env) {
   const t = (performance.now() / 1000).toFixed(3);
   const div = document.createElement("div");
-  div.className = "stream-row";
+  div.className = "srow";
   const extras = {
     audio_frame: env.extra, imu_pose: env.extra,
-    doa_estimate: `azimuth=${(+env.az).toFixed(1)}° valid=${env.valid}`,
+    doa_estimate: "azimuth=" + (+env.az).toFixed(1) + "° valid=" + env.valid,
     camera_frame_ref: env.extra, device_status: env.extra,
   };
   div.innerHTML =
-    `<span class="t">${t}s</span>` +
-    `<span class="id">${env.event_id}</span>` +
-    `<span class="typ ${env.type}">${env.type}</span>` +
-    `<span>seq=${env.sequence}</span>` +
-    `<span class="extra">${extras[env.type] || ""}</span>`;
+    '<span class="t">' + t + 's</span>' +
+    '<span class="id">' + env.event_id + '</span>' +
+    '<span class="typ ' + env.type + '">' + env.type + '</span>' +
+    '<span class="seq">#' + env.sequence + '</span>' +
+    '<span class="extra">' + (extras[env.type] || "") + '</span>';
   el.stream.appendChild(div);
   while (el.stream.children.length > 120) el.stream.removeChild(el.stream.firstChild);
   el.stream.scrollTop = el.stream.scrollHeight;
 }
 
+const hotTimers = {};
+function flashCard(type) {
+  const card = $("card-" + type);
+  card.classList.add("hot");
+  clearTimeout(hotTimers[type]);
+  hotTimers[type] = setTimeout(() => card.classList.remove("hot"), 700);
+}
+
 /* ---------- 雷达 ---------- */
 const canvas = $("radar"), ctx = canvas.getContext("2d");
-let radarPoints = [];   // {az, expiresAt}
-const CSS = getComputedStyle(document.documentElement);
+let radarPoints = [], sweepAngle = 0;
 const C = {
-  border: CSS.getPropertyValue("--border").trim(),
-  muted: CSS.getPropertyValue("--muted").trim(),
-  green: CSS.getPropertyValue("--green").trim(),
-  amber: CSS.getPropertyValue("--amber").trim(),
+  border: "rgba(56,110,180,.55)", borderSoft: "rgba(42,80,130,.3)",
+  muted: "#7d8ba5", faint: "#3a4358",
+  green: "#34d399", amber: "#fbbf24", accent: "#38bdf8",
 };
 
 function drawRadar() {
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0, 0, w, h);
-  const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 40;
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 46;
 
-  ctx.strokeStyle = C.border; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([4, 6]); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(cx, cy, R * 0.64, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx, cy, R * 0.3, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
+  sweepAngle = (sweepAngle + 0.012) % (Math.PI * 2);
+
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+  grad.addColorStop(0, "rgba(56,189,248,.07)");
+  grad.addColorStop(1, "rgba(56,189,248,0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+  for (let i = 3; i >= 1; i--) {
+    ctx.strokeStyle = i === 3 ? C.border : C.borderSoft;
+    ctx.lineWidth = i === 3 ? 1.6 : 1;
+    ctx.beginPath(); ctx.arc(cx, cy, (R * i) / 3, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  ctx.strokeStyle = C.borderSoft; ctx.lineWidth = 1;
+  for (let a = 0; a < 12; a++) {
+    const rad = (a * 30 * Math.PI) / 180;
+    ctx.beginPath();
+    ctx.moveTo(cx + (R * 0.94) * Math.sin(rad), cy - (R * 0.94) * Math.cos(rad));
+    ctx.lineTo(cx + R * Math.sin(rad), cy - R * Math.cos(rad));
+    ctx.stroke();
+  }
   ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
   ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
 
-  // 方向刻度
-  ctx.fillStyle = C.muted; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
-  ctx.fillText("0°", cx, cy - R - 8);
-  ctx.fillText("90°", cx + R + 14, cy + 4);
-  ctx.fillText("±180°", cx, cy + R + 16);
-  ctx.fillText("-90°", cx - R - 16, cy + 4);
+  ctx.fillStyle = C.faint; ctx.font = "600 13px 'Cascadia Code', Consolas, monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("0°", cx, cy - R - 12);
+  ctx.fillText("+90", cx + R + 22, cy + 4);
+  ctx.fillText("±180", cx, cy + R + 22);
+  ctx.fillText("-90", cx - R - 22, cy + 4);
 
-  // 过滤过期点
+  if (session && session.active) {
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    const sg = ctx.createConicGradient ? null : null;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, sweepAngle - Math.PI / 2 - 0.5, sweepAngle - Math.PI / 2);
+    ctx.closePath();
+    const sweepGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    sweepGrad.addColorStop(0, "rgba(52,211,153,.16)");
+    sweepGrad.addColorStop(1, "rgba(52,211,153,.02)");
+    ctx.fillStyle = sweepGrad;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(52,211,153,.5)"; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + R * Math.cos(sweepAngle - Math.PI / 2), cy + R * Math.sin(sweepAngle - Math.PI / 2));
+    ctx.stroke();
+  }
+
   const now = nowNs();
   radarPoints = radarPoints.filter(p => p.expiresAt > now);
   el.hudPoints.textContent = radarPoints.length;
+  el.radarCount.textContent = "POINTS: " + radarPoints.length;
 
-  // 模拟声源方向点（amber，随时间衰减透明度）
   for (const p of radarPoints) {
     const life = Math.max(0, Math.min(1, (p.expiresAt - now) / (TTL_DOA * 1e6)));
     const rad = (p.az * Math.PI) / 180;
     const x = cx + R * 0.82 * Math.sin(rad);
     const y = cy - R * 0.82 * Math.cos(rad);
-    ctx.globalAlpha = 0.25 + 0.75 * life;
+
+    if (p.ripple === undefined) p.ripple = 0;
+    p.ripple += 0.03;
+    if (p.ripple < 2.2) {
+      ctx.globalAlpha = 0.4 * (1 - p.ripple / 2.2) * life;
+      ctx.strokeStyle = C.amber; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(x, y, 7 + p.ripple * 11, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.globalAlpha = 0.3 + 0.7 * life;
     ctx.fillStyle = C.amber;
-    ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = life;
+    ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fillStyle = "#fff7e0"; ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.fillStyle = C.amber; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(`${p.az > 0 ? "+" : ""}${p.az.toFixed(0)}°`, x, y - 12);
+    ctx.fillStyle = C.amber; ctx.font = "700 12px 'Cascadia Code', Consolas, monospace";
+    ctx.fillText((p.az > 0 ? "+" : "") + p.az.toFixed(0) + "°", x, y - 13);
   }
 
-  // 佩戴者箭头（正前方）
   ctx.fillStyle = C.green;
   ctx.beginPath();
-  ctx.moveTo(cx, cy - 16); ctx.lineTo(cx - 8, cy + 9); ctx.lineTo(cx + 8, cy + 9);
+  ctx.moveTo(cx, cy - 17); ctx.lineTo(cx - 8.5, cy + 10); ctx.lineTo(cx - 3, cy + 7);
+  ctx.lineTo(cx, cy + 11); ctx.lineTo(cx + 3, cy + 7); ctx.lineTo(cx + 8.5, cy + 10);
   ctx.closePath(); ctx.fill();
 
-  // 底部说明
-  ctx.fillStyle = C.muted; ctx.font = "12px sans-serif";
-  ctx.fillText("模拟方向点（simulated，非实测）", cx, cy + R + 34);
+  ctx.fillStyle = C.faint; ctx.font = "11px 'Cascadia Code', Consolas, monospace";
+  ctx.fillText("simulated · 非实测", cx, cy + R + 44);
 
   requestAnimationFrame(drawRadar);
 }
 requestAnimationFrame(drawRadar);
 
-/* ---------- 事件消费（双视图同源订阅，与桌面版一致） ---------- */
+/* ---------- 事件消费 ---------- */
 let counts = {};
 function onEvent(env) {
   counts[env.type]++;
-  el.cnt[env.type].textContent = counts[env.type];
+  $("cnt-" + env.type).textContent = counts[env.type];
+  flashCard(env.type);
   streamRow(env);
   if (env.type === "doa_estimate" && env.valid) {
-    el.doaVal.textContent = (env.az > 0 ? "+" : "") + (+env.az).toFixed(1) + "°";
-    el.doaNote.textContent = "simulated · 非实测 · array 坐标系";
-    radarPoints.push({ az: +env.az, expiresAt: env.expires_at });
+    const az = +env.az;
+    el.doaVal.textContent = (az > 0 ? "+" : "") + az.toFixed(1) + "°";
+    el.doaNote.textContent = "simulated · 非实测 · array 坐标系 · " + env.event_id;
+    el.doaNeedle.style.transform = "translateX(-50%) translateY(-30px) rotate(" + az + "deg)";
+    radarPoints.push({ az, expiresAt: env.expires_at, ripple: 0 });
   }
 }
 bus.subscribe(onEvent);
@@ -663,32 +1022,36 @@ bus.subscribe(onEvent);
 /* ---------- 会话驱动 ---------- */
 let playTimer = null, stepQueue = [], stepIdx = 0;
 
+function setChipsEnabled(on) {
+  document.querySelectorAll(".chip").forEach(c => c.disabled = !on);
+}
+
 function startSession() {
   if (session && session.active) return;
-  currentScenario = el.sel.value;
-  const scen = SCENARIOS[currentScenario];
   sessionCounter++;
   session = { id: stableSessionId(), mode: "simulated", active: true };
   counts = { audio_frame: 0, imu_pose: 0, doa_estimate: 0, camera_frame_ref: 0, device_status: 0 };
-  Object.keys(el.cnt).forEach(k => el.cnt[k].textContent = "0");
+  Object.keys(counts).forEach(k => $("cnt-" + k).textContent = "0");
   bus.reset();
-  stepQueue = scen.build(); stepIdx = 0;
-  lastSeq = -1;
+  stepQueue = SCENARIOS[currentScenario].build(); stepIdx = 0; lastSeq = -1;
   radarPoints = [];
 
-  el.sessionLine.textContent = `会话：${session.id}…（模式 simulated · 场景「${scen.name}」· 事件流进行中）`;
+  const scen = SCENARIOS[currentScenario];
+  el.sessionLine.classList.add("on");
+  el.sessionLine.innerHTML = '<span class="led"></span><span>会话 <span class="em">' + session.id + '</span> · 模式 simulated · 场景「' + scen.name + '」进行中</span>';
+  el.live.classList.add("on"); el.liveText.textContent = "STREAMING";
+  el.hudLive.classList.add("on"); el.hudLiveText.textContent = "ACTIVE";
   el.hudSession.textContent = session.id.slice(0, 12) + "…";
   el.hudMode.textContent = "simulated";
-  el.start.disabled = true; el.stop.disabled = false; el.sel.disabled = true;
-  logLine("INFO", `会话开始：${session.id}（模式 simulated，场景 ${scen.name}）`);
-
-  playTimer = setTimeout(playStep, 150);
+  el.start.disabled = true; el.stop.disabled = false; setChipsEnabled(false);
+  logLine("INFO", "会话开始：" + session.id + "（模式 simulated，场景 " + scen.name + "）");
+  playTimer = setTimeout(playStep, 200);
 }
 
 function playStep() {
   if (!session || !session.active) return;
   if (stepIdx >= stepQueue.length) {
-    logLine("INFO", `模拟事件流播放完毕（${stepQueue.length} 个步骤），自动结束会话`);
+    logLine("INFO", "模拟事件流播放完毕（" + stepQueue.length + " 个步骤），自动结束会话");
     endSession();
     return;
   }
@@ -709,7 +1072,7 @@ function playStep() {
     bus.publish(env);
   } catch (err) {
     if (err && err.name === "ExpiredEventError") {
-      logLine("WARN", `${err.message}（ExpiresEventError —— 与桌面版 EventBus 同语义）`);
+      logLine("WARN", err.message + "（ExpiresEventError —— 与桌面版 EventBus 同语义）");
     } else { logLine("ERROR", "发布失败：" + err.message); }
   }
   stepIdx++;
@@ -722,16 +1085,24 @@ function endSession() {
   clearTimeout(playTimer);
   session.active = false;
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  el.sessionLine.textContent = `会话：已结束（本会话共分发 ${total} 个事件，其中过期事件被拒绝的不计入）`;
+  el.sessionLine.classList.remove("on");
+  el.sessionLine.innerHTML = '<span class="led"></span><span>会话已结束 —— 本会话共分发 <span class="em">' + total + '</span> 个事件（过期被拒的不计入）</span>';
+  el.live.classList.remove("on"); el.liveText.textContent = "STANDBY";
+  el.hudLive.classList.remove("on"); el.hudLiveText.textContent = "IDLE";
   el.hudSession.textContent = "已结束";
-  el.start.disabled = false; el.stop.disabled = true; el.sel.disabled = false;
-  logLine("INFO", `会话结束：${session.id}（分发 ${total} 个事件）`);
+  el.start.disabled = false; el.stop.disabled = true; setChipsEnabled(true);
+  logLine("INFO", "会话结束：" + session.id + "（分发 " + total + " 个事件）");
 }
 
 el.start.addEventListener("click", startSession);
 el.stop.addEventListener("click", () => { logLine("INFO", "用户手动结束会话"); endSession(); });
-el.sel.addEventListener("change", () => {
-  logLine("INFO", `场景切换为「${SCENARIOS[el.sel.value].name}」（下次会话生效）`);
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    currentScenario = chip.dataset.sc;
+    logLine("INFO", "场景切换为「" + SCENARIOS[currentScenario].name + "」（下次会话生效）");
+  });
 });
 
 logLine("INFO", "EchoMeet 网页演示版就绪 · 事件协议 1.0 · 等同桌面版 P1 框架语义");

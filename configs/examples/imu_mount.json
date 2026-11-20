@@ -1,0 +1,9 @@
+{
+  "_comment": "示例占位：WT901C-TTL 头部装配关系。R_head_imu 与零偏必须在 P3/G2 实机标定后填写；未标定时不得输出世界方位。",
+  "verified": false,
+  "device": "wt901c-ttl-001",
+  "mount_rotation_matrix_head_imu": null,
+  "yaw_zero_offset_deg": null,
+  "coordinate_convention": "阵列正前方 0°，向右为正，[-180,180)；右手系（待实机核对）",
+  "notes": "磁力计航向存在漂移与磁干扰风险，不得宣称绝对世界方向稳定"
+}

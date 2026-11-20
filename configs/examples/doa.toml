@@ -1,0 +1,12 @@
+# 示例占位：GCC-PHAT 参数（P4 才实装算法）。
+# 以下数值为设计假设，须以真实阵列几何与标定替换；P0 不读取本文件。
+
+[gcc_phat]
+frame_ms = 64
+overlap = 0.5
+sound_speed_mps = 343.0
+energy_gate_rms = 0.001
+max_delay_factor = 1.0   # abs(tau) <= 麦距/声速 * 该因子
+
+[fusion]
+method = "multi_pair_least_squares"   # P4 实现；多峰/低信噪比输出 unknown

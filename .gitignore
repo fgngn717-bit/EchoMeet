@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 运行时产物（不入库）
+logs/
+experiments/
+reports/environment_*.md
+
+# 本地配置与隐私数据（禁止提交密钥/账号/原始音视频）
+configs/local*.toml
+*.sqlite3
+*.db
+*.wav
+*.mp4
+*.raw
+
+# IDE / 系统
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# 输入缓存
+.qoder-input-files/

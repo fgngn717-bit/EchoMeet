@@ -1,0 +1,24 @@
+# EchoMeet 统一默认配置（P0）
+# 注意：仓库内禁止写入密钥/口令；本地私有配置请用 configs/local*.toml（不入库）。
+
+[logging]
+level = "INFO"
+directory = "logs"
+
+[ui]
+hud_refresh_hz = 30
+
+[devices.audio]
+# 目标设备名称匹配模式（仅用于枚举匹配，不代表已连接）
+preferred_name_pattern = "XVF3800"
+# 以下采样率/通道数为 XVF3800 官方常见 USB 方案的待验证假设，P2/G1 实测后固化
+sample_rate_hz = 16000
+channels = 6
+
+[devices.imu]
+# 留空表示未指定端口；P3 接入 WT901C-TTL 时由用户确认实际 COM 口
+port = ""
+baudrate = 115200
+
+[devices.camera]
+index = 0

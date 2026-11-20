@@ -1,0 +1,16 @@
+{
+  "_comment": "示例占位：XVF3800 通道映射。所有索引均为未验证假设，必须在 P2/G1 实测（固定方向声源、逐通道能量/相关性）后才能固化。verified=false 时任何算法不得据此宣称真实定位能力。",
+  "verified": false,
+  "device": "respeaker-xvf3800-001",
+  "firmware": "待确认（P2 现场读取）",
+  "sample_rate_hz": 16000,
+  "channels": {
+    "0": "待验证",
+    "1": "待验证",
+    "2": "待验证",
+    "3": "待验证",
+    "4": "待验证",
+    "5": "待验证"
+  },
+  "microphone_geometry_m": null
+}

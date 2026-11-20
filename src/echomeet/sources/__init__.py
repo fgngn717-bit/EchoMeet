@@ -7,17 +7,20 @@
 """
 
 from echomeet.sources.base import DataSource
+from echomeet.sources.buffers import BufferRegistry, StubBufferRegistry
 from echomeet.sources.bus import EventBus
 from echomeet.sources.live import LiveSource
 from echomeet.sources.replay import ReplaySource, load_recording, write_recording
 from echomeet.sources.simulated import SimulatedSource
 
 __all__ = [
+    "BufferRegistry",
     "DataSource",
     "EventBus",
     "LiveSource",
     "ReplaySource",
     "SimulatedSource",
+    "StubBufferRegistry",
     "load_recording",
     "write_recording",
 ]

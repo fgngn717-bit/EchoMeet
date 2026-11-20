@@ -2,9 +2,10 @@
 
 面向听障/听力障碍群体的户外多模态声源可视化与交流辅助系统 —— 科研基础版（V1.0 路线）。
 
-> **当前阶段：P1 统一事件协议与三模式数据源框架（V0.2）。**
+> **当前阶段：P1 完成（含后续阶段接口预留）。**
 > 已实现：模块化工程骨架、双窗口 UI、统一 EventEnvelope（schema 1.0）、
-> Session/EventBus、Live/Replay/Simulated 三模式 DataSource 骨架、确定性模拟夹具。
+> Session/EventBus、Live/Replay/Simulated 三模式 DataSource 骨架、确定性模拟夹具，
+> 以及 P2–P7 全部核心接口的**预留**（ABC + 显式拒绝占位实现）。
 > **尚未实现**：真实音频/IMU/摄像头采集（P2/P3/P5）、GCC-PHAT 定位（P4）、
 > 实验录制与回放调度（P6）、账号体系（P7）、NPC/字幕/AI 助手（V2.0+）。
 > 所有硬件能力当前均为 **未连接 / 未验证（PENDING_HARDWARE）**，不存在任何"实测通过"的结论。
@@ -61,6 +62,23 @@ py -3.12 -m venv .venv
   明确标注"非实测"），右侧字幕区仅保留布局并标注"尚未启用（V2.0 计划）"；
   背景不使用 Unity/虚拟 3D 场景。
 - 两个窗口订阅同一个 EventBus，共享同一 `session_id` 与事件流（P1 已实现）。
+
+### 预留接口（P2–P7，全部为 ABC + 显式拒绝的占位实现）
+
+| 接口 | 位置 | 实现阶段 | 关键约束 |
+|---|---|---|---|
+| `AudioCapture` / `MultichannelRecorder` | `devices/audio/capture.py` | P2/G1 | 只有实测独立四路原始麦才可 `raw_channels_verified=True` |
+| `ImuStream` / `WitFrameParser` | `devices/imu/stream.py` | P3/G2 | 容忍粘连/半包/坏校验；yaw wrap；磁力计不作绝对方向 |
+| `CameraStream` | `devices/camera/stream.py` | P5/G4 | 不可用时显示空状态，不得伪装实景 |
+| `BufferRegistry`（Stub 已可用） | `sources/buffers.py` | P2/P5 实装 | buffer_id 唯一；不存在的 id 抛 KeyError |
+| `DoaEstimator` / `ArrayGeometry` | `algorithms/doa/base.py` | P4/G3 | 无法定向输出 unknown；几何必须参数化 |
+| `HeadMotionCompensator` | `algorithms/motion/compensator.py` | P4/G3 | 保留补偿前后结果；IMU 失效显式降级 |
+| `ExperimentRepository` / `PlaybackController` | `experiments/repository.py` | P6/G5 | raw 文件 SHA-256 只读；跳时间清空过期 HUD |
+| `AccountStore` | `accounts/store.py` | P7/G6 | Argon2id；日志无明文口令 |
+| `RemoteHealthClient` / `GlassesLink` | `services/contracts.py` | V3.0 | 断连降级本地能力 |
+
+占位实现（`Stub*`）调用即抛带阶段编号的显式异常（如"尚未实现（P2/G1）"），
+不存在可被误用的"假可用"路径；契约测试见 `tests/unit/test_interface_contracts.py`。
 
 ### 事件协议（P1，schema 1.0）
 

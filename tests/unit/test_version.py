@@ -15,6 +15,6 @@ def test_protocol_version_distinct_from_software():
     assert EVENT_SCHEMA_VERSION.startswith("1.0")
 
 
-def test_p0_protocol_is_draft():
-    # P1 冻结正式 schema 前必须保持 draft 标识
-    assert EVENT_SCHEMA_VERSION.endswith("-draft")
+def test_p1_protocol_is_frozen():
+    # P1 冻结正式 schema 后不得再带 draft 后缀；不兼容变更需升主版本
+    assert not EVENT_SCHEMA_VERSION.endswith("-draft")

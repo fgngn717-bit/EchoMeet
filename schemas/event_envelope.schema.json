@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://echomeet.local/schemas/event_envelope.schema.json",
+  "title": "EchoMeet EventEnvelope (schema 1.0)",
+  "description": "声遇 EchoMeet 统一事件信封。音频/视频大数据以 buffer_id 引用，不内嵌于事件。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "event_id",
+    "session_id",
+    "sequence",
+    "event_type",
+    "source_mode",
+    "source_id",
+    "monotonic_ns",
+    "payload_type",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "event_type": {
+      "enum": ["audio_frame", "imu_pose", "camera_frame_ref", "doa_estimate", "device_status"]
+    },
+    "source_mode": {
+      "enum": ["live", "replay", "simulated"]
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "monotonic_ns": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "time_domain": {
+      "enum": ["host_monotonic", "host_utc", "device_audio", "device_imu", "device_camera"]
+    },
+    "utc": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "coordinate_frame": {
+      "enum": ["array", "head", "world_relative", "camera", "display"]
+    },
+    "calibration_id": {
+      "type": ["string", "null"]
+    },
+    "confidence": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "expires_monotonic_ns": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "payload_type": {
+      "enum": ["AudioPayload", "ImuPayload", "CameraPayload", "DoaPayload", "DeviceStatusPayload"]
+    },
+    "payload": {
+      "type": "object"
+    },
+    "origin": {
+      "type": "object",
+      "required": ["mode", "source_id"],
+      "properties": {
+        "mode": { "enum": ["live", "replay", "simulated"] },
+        "source_id": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "additionalProperties": false
+}

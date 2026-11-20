@@ -2,10 +2,11 @@
 
 面向听障/听力障碍群体的户外多模态声源可视化与交流辅助系统 —— 科研基础版（V1.0 路线）。
 
-> **当前阶段：P0 工程初始化（V0.1 架构基础）。**
-> 本仓库目前只有可运行的工程骨架：双窗口 UI 外壳、设备探测接口、统一配置/日志、测试入口。
-> **尚未实现**：事件协议（P1）、真实音频/IMU/摄像头采集（P2/P3/P5）、GCC-PHAT 定位（P4）、
-> 实验录制与回放（P6）、账号体系（P7）、NPC/字幕/AI 助手（V2.0+）。
+> **当前阶段：P1 统一事件协议与三模式数据源框架（V0.2）。**
+> 已实现：模块化工程骨架、双窗口 UI、统一 EventEnvelope（schema 1.0）、
+> Session/EventBus、Live/Replay/Simulated 三模式 DataSource 骨架、确定性模拟夹具。
+> **尚未实现**：真实音频/IMU/摄像头采集（P2/P3/P5）、GCC-PHAT 定位（P4）、
+> 实验录制与回放调度（P6）、账号体系（P7）、NPC/字幕/AI 助手（V2.0+）。
 > 所有硬件能力当前均为 **未连接 / 未验证（PENDING_HARDWARE）**，不存在任何"实测通过"的结论。
 
 ## 1. 环境要求
@@ -54,10 +55,27 @@ py -3.12 -m venv .venv
 
 - 启动后控制台顶部显示 **“模拟模式 SIMULATED”** 横幅；设备面板对未接入设备如实显示
   `NOT_CONNECTED` / `NOT_VERIFIED`，绝不显示绿色"通过"。
-- 眼镜模拟器（HUD）独立窗口：左侧圆形雷达占位（无伪造方向点），右侧字幕区仅保留布局并标注
-  "尚未启用（V2.0 计划）"；背景不使用 Unity/虚拟 3D 场景。
-- 两个窗口共享同一个应用上下文（配置、设备状态、日志）。统一事件总线与 `session_id`
-  生命周期在 P1 实现，当前会话显示"未开始"。
+- 控制台「事件流」面板：点击 **开始模拟事件流** 建立会话并按时间表分发统一事件
+  （音频帧/姿态/方向估计/相机帧引用，全部标注 simulated），结束后自动关闭会话。
+- 眼镜模拟器（HUD）独立窗口：左侧雷达显示**模拟**方向点（amber，按事件有效期自动消失，
+  明确标注"非实测"），右侧字幕区仅保留布局并标注"尚未启用（V2.0 计划）"；
+  背景不使用 Unity/虚拟 3D 场景。
+- 两个窗口订阅同一个 EventBus，共享同一 `session_id` 与事件流（P1 已实现）。
+
+### 事件协议（P1，schema 1.0）
+
+- 统一信封 `core.events.EventEnvelope`：`schema_version / event_id / session_id /
+  sequence / event_type / source_mode / source_id / monotonic_ns / utc / time_domain /
+  coordinate_frame / calibration_id / confidence / expires_monotonic_ns / payload / origin`。
+- payload 类型：`AudioPayload / ImuPayload / CameraPayload / DoaPayload / DeviceStatusPayload`；
+  音频/视频大数据只携带 `buffer_id` 引用，不进入 JSON。
+- 事件构造即校验；过期事件（`expires_monotonic_ns`）、来源模式与会话不一致、
+  序号回绕都会被 EventBus **显式拒绝**，不存在静默覆写。
+- 回放（`sources.replay`）会把事件重新封装为 replay 模式并平移时间戳，但 `event_id`
+  与 `origin`（原始采集模式/源 ID）原样保留，可追溯到录制事件。
+- JSON Schema 文档：`schemas/event_envelope.schema.json`（测试保证其与代码互洽）。
+- 确定性夹具：`sources.scenarios`（固定/移动单声源、IMU 旋转、设备失联、过期事件、
+  跳时间线、演示流），event_id 由 `(scenario_id, index)` 派生，重放/重建保持不变。
 
 ## 4. 目录结构
 
@@ -65,24 +83,26 @@ py -3.12 -m venv .venv
 EchoMeet/
 ├── pyproject.toml            # 工程与依赖定义（src layout，Python 3.12）
 ├── install.bat / start.bat / doctor.bat
+├── schemas/
+│   └── event_envelope.schema.json  # 事件信封 JSON Schema（schema 1.0，P1 冻结）
 ├── configs/
 │   ├── default.toml          # 统一默认配置（不含任何密钥）
 │   └── examples/             # 通道映射/IMU 装配示例（均为未验证占位）
 ├── src/echomeet/
-│   ├── app/                  # 组合根：bootstrap（应用上下文）、main（双窗口入口）
-│   ├── core/                 # 配置、日志、错误、设备状态/源模式、协议版本常量
+│   ├── app/                  # 组合根：bootstrap（上下文+总线+会话）、main（双窗口入口）
+│   ├── core/                 # 配置、日志、错误、状态、事件合同、时间基、角度、会话
 │   ├── devices/              # 设备适配层（不依赖 UI）
 │   │   ├── audio/            #   音频端点探测（P2 才做通道验证/采集）
 │   │   ├── imu/              #   串口枚举（P3 才做 WIT 协议解析）
 │   │   └── camera/           #   摄像头接口占位（P5 实测）
-│   ├── sources/              # live/replay/simulated 统一数据源（P1 实现）
+│   ├── sources/              # bus（事件总线）、base/live/replay/simulated、scenarios 夹具
 │   ├── algorithms/           # doa / motion（P4 实现，无 Qt 依赖）
 │   ├── experiments/          # 实验仓库/manifest/回放（P6 实现）
 │   ├── accounts/             # 管理员/成员双角色（P7 实现）
 │   ├── services/             # 未来 AI 服务器/眼镜端接口合同（仅 Protocol 预留）
-│   ├── ui/                   # console 科研控制台 + hud 眼镜模拟器 + 主题
+│   ├── ui/                   # console 科研控制台 + hud 眼镜模拟器 + 事件桥 + 主题
 │   └── tools/                # doctor 环境诊断 CLI
-├── tests/                    # unit / integration / fixtures（pytest）
+├── tests/                    # unit / integration / fixtures（pytest，含 helpers 工厂）
 ├── docs/                     # 需求规格、架构、路线图、提示词、环境与验收记录
 ├── logs/                     # 运行时日志（不入库）
 └── experiments/              # 实验数据（运行时生成，不入库，原始数据只读保护）
@@ -97,8 +117,10 @@ EchoMeet/
 .venv\Scripts\python.exe -m pytest -v
 ```
 
-- `tests/unit`：配置加载/校验、版本号与协议版本区分、设备状态语义、无硬件探测诚实性。
-- `tests/integration`：应用上下文组装、双窗口 offscreen 冒烟测试（无需显示器/硬件）。
+- `tests/unit`：配置加载/校验、版本号、设备状态语义、事件合同校验/序列化、
+  会话与总线（过期拒绝/模式守卫/序号递增）、场景夹具确定性、模拟/回放/实时源、
+  JSON Schema 一致性。
+- `tests/integration`：应用上下文组装、双窗口 offscreen 冒烟、双窗口共享同一事件流。
 - 硬件测试标记为 `@pytest.mark.hardware`，默认不运行；当前阶段没有任何硬件测试可执行。
 - 核心模块测试不加载 PySide6；UI 冒烟测试使用 `QT_QPA_PLATFORM=offscreen`。
 
@@ -109,23 +131,26 @@ EchoMeet/
   `configs/local*.toml`（已被 .gitignore 排除）。
 - 统一日志：`logs/echomeet.log`（滚动，UTF-8）+ 控制台输出 + 控制台窗口日志面板。
 - 软件版本号（`echomeet.__version__`）与事件协议版本号（`core.protocol.EVENT_SCHEMA_VERSION`）
-  分开管理；正式事件 schema 在 P1 冻结。
+  分开管理；事件 schema 已在 P1 冻结为 `1.0`（不兼容变更须升主版本）。
 
-## 7. 真实硬件状态（P0）
+## 7. 真实硬件状态（P1）
 
 | 设备 | 状态 | 说明 |
 |---|---|---|
 | ReSpeaker XVF3800 麦克风阵列 | PENDING_HARDWARE | 仅做 Windows 音频端点枚举；四路原始通道验证属 P2/G1 |
 | WT901C-TTL IMU | PENDING_HARDWARE | 仅枚举 COM 口；WIT 协议解析属 P3/G2 |
-| USB 摄像头 | NOT_VERIFIED | P0 不打开摄像头；实景预览属 P5 |
+| USB 摄像头 | NOT_VERIFIED | 未打开摄像头；实景预览属 P5 |
 
-## 8. 已知限制（P0）
+LiveSource 在 P2/P3/P5 之前对 `start()` 显式抛错，代码中不存在可发布 live 事件的路径。
 
-1. 无事件总线/会话管理，双窗口仅共享静态上下文（P1 补齐）。
-2. 设备"探测"只做枚举，不做任何采集、通道验证或姿态解析。
-3. HUD 雷达为占位绘制，不显示任何方向估计；字幕区未启用。
-4. 未实现实验录制/回放/SQLite 索引/账号。
-5. `install.bat` 依赖本机已有 Python 3.12，不会自动下载安装 Python。
+## 8. 已知限制（P1）
+
+1. 回放为同步顺序重放（`ReplaySource.publish_due`）；暂停/恢复/跳时间/变速属 P6。
+2. `AudioPayload`/`CameraPayload` 只有 buffer_id 引用，BufferRegistry 本体在 P2/P5 实现。
+3. DOA 夹具角度为合成数据，`algorithm="sim-gcc-phat/0-fixture"`，与真实 GCC-PHAT（P4）无关。
+4. 设备"探测"仍只做枚举，不做任何采集、通道验证或姿态解析。
+5. 未实现实验录制界面/SQLite 索引/账号（P6/P7）。
+6. `install.bat` 依赖本机已有 Python 3.12，不会自动下载安装 Python。
 
 ## 9. 文档索引（docs/）
 
@@ -134,9 +159,10 @@ EchoMeet/
 - `03_Codex_逐阶段开发提示词.md` —— 逐阶段开发指令
 - `04_声遇_技术架构与接口设计详解.md` —— 模块边界/数据合同/线程/坐标
 - `environment.md` —— 本机真实环境勘测记录
-- `P0_验收记录.md` —— 本阶段实际测试输出与验收结论
+- `P0_验收记录.md` / `P1_验收记录.md` —— 各阶段实际测试输出与验收结论
+- `可复用环境盘点.md` —— 本机可复用软件/环境清单
 
-## 10. 下一阶段（P1，待 P0 验收后启动）
+## 10. 下一阶段（P2，XVF3800 硬件能力关卡 G1）
 
-统一 EventEnvelope 数据合同、monotonic_ns/UTC 双时间戳、Live/Replay/Simulated 三模式
-DataSource 骨架、事件总线与会话生命周期、确定性模拟夹具与对应测试。
+音频端点探测、官方固件通道布局核对、多通道录制与每路统计、`channel_map.json` 与
+硬件验收报告；无设备时保持 PENDING_HARDWARE。

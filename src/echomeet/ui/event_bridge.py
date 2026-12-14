@@ -27,7 +27,13 @@ class QtEventBridge(QObject):
     ) -> None:
         super().__init__(parent)
         self._bus = bus
-        self._unsubscribe = bus.subscribe(self._forward, event_types)
+        self._event_types = tuple(event_types) if event_types is not None else None
+        self._unsubscribe = None
+        self.start()
+
+    def start(self) -> None:
+        if self._unsubscribe is None:
+            self._unsubscribe = self._bus.subscribe(self._forward, self._event_types)
 
     def _forward(self, envelope: EventEnvelope) -> None:
         self.event_received.emit(envelope)

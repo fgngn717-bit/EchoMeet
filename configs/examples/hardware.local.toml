@@ -1,0 +1,13 @@
+# 请复制为 configs/local.toml；以下通道和几何须按实测核对。
+[devices.audio]
+preferred_name_pattern = "XVF3800"
+sample_rate_hz = 16000
+channels = 6
+raw_channels = [3, 4, 5, 6]
+# 实测后取消下一行注释；不要用合成几何宣称真实定位精度。
+# geometry_path = "configs/local_geometry.json"
+[devices.imu]
+port = "COM3"
+baudrate = 115200
+[devices.camera]
+index = 0

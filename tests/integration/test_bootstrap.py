@@ -3,7 +3,7 @@
 import pytest
 
 from echomeet.app.bootstrap import build_context
-from echomeet.core.status import SourceMode
+from echomeet.core.status import DeviceState, SourceMode
 from echomeet.tools.doctor import collect_report, main as doctor_main
 
 
@@ -12,7 +12,16 @@ def test_build_context_simulated_without_hardware(tmp_path):
     assert context.source_mode is SourceMode.SIMULATED
     assert len(context.device_reports) == 3
     assert {r.kind for r in context.device_reports} == {"audio", "imu", "camera"}
-    assert all(not r.is_usable for r in context.device_reports)
+    # P5 起摄像头会被真实枚举：本机若有可读摄像头，READY 是**实测事实**而非谎报。
+    # 但声学设备（音频/IMU）在本机未接入，必须仍不可用。
+    by_kind = {r.kind: r for r in context.device_reports}
+    assert not by_kind["audio"].is_usable
+    assert not by_kind["imu"].is_usable
+    # 摄像头状态必须与其能力声明自洽：READY ⟺ 真的读到过帧
+    camera = by_kind["camera"]
+    assert (camera.capabilities.get("preview_verified") is True) == (
+        camera.state is DeviceState.READY
+    )
     assert (tmp_path / "logs" / "echomeet.log").exists()
 
 

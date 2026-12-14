@@ -1,8 +1,15 @@
 # Windows 批处理必须保持 CRLF，避免 cmd 解析错误
 *.bat text eol=crlf
+*.cmd text eol=crlf
 
 # 源码与文档统一 LF 入库，检出时按平台处理
 *.py text
 *.toml text
 *.md text
 *.json text
+*.c text
+*.h text
+*.ps1 text
+CMakeLists.txt text
+sdkconfig text
+sdkconfig.defaults text

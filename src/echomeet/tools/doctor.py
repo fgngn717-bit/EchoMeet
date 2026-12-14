@@ -105,7 +105,34 @@ def collect_report(settings: Settings | None = None) -> str:
         lines.append(f"  - 磁盘空间检查失败: {exc}")
     lines.append(_git_line())
     lines.append("")
-    lines.append("> 硬件验收状态：XVF3800 / WT901C / 摄像头均为 PENDING_HARDWARE（P0 未实测）。")
+    lines.append("## 硬件关卡状态")
+    lines.append("")
+    lines.append(
+        "  - **G1（XVF3800 四路原始麦）**：PENDING_HARDWARE —— "
+        "端点枚举与多通道录制工具已实现（probe_audio / record_multichannel），"
+        "但**未接入设备**，四路独立原始信号与通道顺序尚未实测确认。"
+    )
+    lines.append(
+        "  - **G2（WT901C-TTL 姿态流）**：PENDING_HARDWARE —— "
+        "WIT 协议解析器与串口实现已完成并通过合成字节流测试，"
+        "但**未接入设备**，轴向/正方向/归零与漂移尚未实测核对。"
+    )
+    lines.append(
+        "  - **G3（GCC-PHAT 方向估计）**：合成部分 ✅ 完成（平均误差 0.32°），"
+        "**实机部分 PENDING_HARDWARE** —— 依赖 G1；无固定方位声源真值，"
+        "真实精度尚不可知。"
+    )
+    lines.append(
+        "  - **G4（摄像头实景）**：软件部分 ✅ 完成 —— "
+        "摄像头枚举/打开/取帧已实现（probe_camera 可出证据截图），"
+        "HUD 实景背景可用；摄像头不可用时保持空状态，不伪装实景。"
+        "详见 docs/P5_验收记录.md。"
+    )
+    lines.append("")
+    lines.append(
+        "> 本诊断只反映真实环境信息，不构成任何硬件能力验证；"
+        "工具链就绪 ≠ 硬件已通过。"
+    )
     return "\n".join(lines)
 
 

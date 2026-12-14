@@ -11,11 +11,22 @@ htmlcov/
 
 # 运行时产物（不入库）
 logs/
-experiments/
-reports/environment_*.md
+/experiments/
+/reports/
+recordings/
+/05_soundloc/sdkconfig.old
+/05_soundloc/test/*.exe
+/05_soundloc/test/serial_raw.bin
+/05_soundloc/test/out.txt
 
 # 本地配置与隐私数据（禁止提交密钥/账号/原始音视频）
+/accounts/
+/.env
+/.env.*
+!/.env.example
 configs/local*.toml
+configs/local*.json
+configs/privacy.json
 *.sqlite3
 *.db
 *.wav
@@ -30,3 +41,7 @@ Desktop.ini
 
 # 输入缓存
 .qoder-input-files/
+.qoder-input-images/
+
+# 本地视频制作工作区
+/videos/echomeet-promo20/

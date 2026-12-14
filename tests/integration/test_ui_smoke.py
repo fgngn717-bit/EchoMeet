@@ -32,23 +32,36 @@ def context(tmp_path):
 def test_console_shows_simulated_banner_and_devices(qapp, context):
     window = ConsoleWindow(context)
     try:
-        assert "模拟模式" in window._banner.text()
-        assert "SIMULATED" in window._banner.text()
+        banner = window._banner.text()
+        assert "SIMULATED" in banner
+        assert "未实测" in banner
         assert window._table.rowCount() == 3
-        statuses = [window._table.item(row, 1).text() for row in range(3)]
-        assert all(s in {"NOT_CONNECTED", "NOT_VERIFIED", "DETECTED", "ERROR"} for s in statuses)
-        assert "READY" not in statuses and "STREAMING" not in statuses
+        rows = {
+            window._table.item(row, 0).text(): window._table.item(row, 1).text()
+            for row in range(3)
+        }
+        # 声学设备本机未接入 → 绝不能显示为可用
+        audio_status = next(v for k, v in rows.items() if "麦克风" in k)
+        imu_status = next(v for k, v in rows.items() if "IMU" in k)
+        camera_status = rows["摄像头"]
+        assert audio_status not in {"READY", "STREAMING"}
+        assert imu_status not in {"READY", "STREAMING"}
+        # 摄像头按真实枚举结果报告（P5 起本机可读，属实测事实）
+        assert camera_status in {"READY", "NOT_CONNECTED", "NOT_FOUND", "ERROR", "NOT_VERIFIED"}
         assert "未开始" in window._session_label.text()
     finally:
         window.close()
 
 
 def test_hud_shows_empty_state(qapp, context):
+    """HUD 未启动视频源时必须显示空状态，不画任何伪画面。"""
     window = HudWindow(context)
     try:
-        assert "模拟模式" in window._banner.text()
+        assert "不使用伪装实景" in window._banner.text()
         assert "simulated" in window._status.text()
-        window.resize(960, 540)
+        assert window._background.source_kind.value == "none"
+        assert window._background._pixmap is None
+        window.resize(1080, 620)
         window.show()
         qapp.processEvents()
         assert window.isVisible()

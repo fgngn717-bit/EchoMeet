@@ -40,8 +40,23 @@ def test_imu_probe_fake_port_not_detected():
     assert report.state in {DeviceState.NOT_FOUND, DeviceState.ERROR}
 
 
-def test_camera_probe_p0_not_verified():
+def test_camera_probe_p5_reports_by_real_enumeration():
+    """P5 起摄像头真正枚举：状态必须与"是否真的读到帧"自洽。
+
+    本测试不预设本机有没有摄像头（两种情况都合法），只约束
+    "能力声明与状态一致"这一诚实性硬约束。
+    """
     report = CameraProbe(CameraSettings(index=0)).probe()
-    assert report.state is DeviceState.NOT_VERIFIED
-    assert report.display_status == "NOT_VERIFIED"
-    assert report.is_usable is False
+    assert report.state is not DeviceState.STREAMING, "探测阶段不得进入流式状态"
+    verified = report.capabilities.get("preview_verified") is True
+    if verified:
+        # 只有真正读到帧才允许 READY/usable
+        assert report.state is DeviceState.READY
+        assert report.is_usable is True
+    else:
+        assert report.state in {
+            DeviceState.NOT_FOUND,
+            DeviceState.ERROR,
+            DeviceState.NOT_VERIFIED,
+        }
+        assert report.is_usable is False

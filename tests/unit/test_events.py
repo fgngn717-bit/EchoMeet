@@ -112,13 +112,18 @@ class TestEnvelopeValidation:
 
 
 class TestSerialization:
-    def test_round_trip(self):
+    @pytest.mark.parametrize("mirror_angle", [None, 150.0])
+    def test_round_trip(self, mirror_angle):
         env = make_envelope(
             confidence=0.8,
             expires_monotonic_ns=1_000_400_000,
             calibration_id="cal-1",
+            payload=DoaPayload(30.0, True, "test/1", mirror_azimuth_array_deg=mirror_angle),
         )
-        restored = EventEnvelope.from_dict(env.to_dict())
+        data = env.to_dict()
+        if mirror_angle is None:
+            assert "mirror_azimuth_array_deg" not in data["payload"]
+        restored = EventEnvelope.from_dict(data)
         assert restored.event_id == env.event_id
         assert restored.sequence == env.sequence
         assert restored.event_type is env.event_type

@@ -120,6 +120,7 @@ class DoaPayload:
     valid=False 表示算法无法确定方向（unknown），此时 azimuth_deg 无意义，
     下游必须显示"未知"而不是随机方位。
     reliability 是算法自报的可靠性指标，未经标定不得当作概率解释。
+    mirror_azimuth_array_deg 是阵列坐标系下同样符合测量的镜像候选角。
     """
 
     azimuth_deg: float
@@ -127,9 +128,15 @@ class DoaPayload:
     algorithm: str
     reliability: float | None = None
     elevation_deg: float | None = None
+    azimuth_array_deg: float | None = None
+    compensated: bool = False
+    imu_age_ns: int | None = None
+    mirror_azimuth_array_deg: float | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "azimuth_deg", wrap180(self.azimuth_deg))
+        if self.mirror_azimuth_array_deg is not None:
+            object.__setattr__(self, "mirror_azimuth_array_deg", wrap180(self.mirror_azimuth_array_deg))
         if not self.algorithm:
             raise ProtocolError("DoaPayload.algorithm 不能为空（必须可追溯算法版本）")
         if self.reliability is not None and not (0.0 <= self.reliability <= 1.0):
@@ -308,4 +315,7 @@ class EventEnvelope:
 def _payload_to_dict(payload: Any) -> dict[str, Any]:
     if not is_dataclass(payload):
         raise ProtocolError(f"payload 必须是 dataclass：{type(payload).__name__}")
-    return {k: v for k, v in asdict(payload).items()}
+    fields = asdict(payload)
+    if isinstance(payload, DoaPayload) and payload.mirror_azimuth_array_deg is None:
+        fields.pop("mirror_azimuth_array_deg")
+    return fields

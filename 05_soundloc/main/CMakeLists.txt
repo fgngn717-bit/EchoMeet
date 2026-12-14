@@ -1,0 +1,23 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "mic_array.c"
+        "speech_stream.c"
+        "imu.c"
+        "attitude.c"
+        "fft.c"
+        "doa.c"
+        "bmi270/bmi270.c"
+        "bmi270/bmi2.c"
+    INCLUDE_DIRS
+        "."
+        "bmi270"
+    REQUIRES
+        driver
+        esp_driver_i2s
+        esp_driver_i2c
+        esp_driver_gpio
+        nvs_flash
+        esp_timer
+        mbedtls
+)

@@ -26,6 +26,8 @@ class AudioSettings:
     preferred_name_pattern: str = "XVF3800"
     sample_rate_hz: int = 16000
     channels: int = 6
+    raw_channels: tuple[int, ...] = (3, 4, 5, 6)
+    geometry_path: str = ""
 
 
 @dataclass(frozen=True)
@@ -134,10 +136,18 @@ def _get_str(section: dict, key: str, default: str, path: Path) -> str:
 
 
 def _audio(s: dict, path: Path) -> AudioSettings:
+    channels = _get_int(s, "channels", 6, path, 1, 64)
+    raw = s.get("raw_channels", list(range(3, 7)) if channels == 6 else list(range(1, channels + 1)))
+    if (not isinstance(raw, (list, tuple)) or len(raw) < 1
+        or any(type(i) is not int or not 1 <= i <= channels for i in raw)
+        or len(set(raw)) != len(raw)):
+        raise ConfigError("raw_channels 必须为不重复且在采集范围内的 1 基通道号")
     return AudioSettings(
         preferred_name_pattern=_get_str(s, "preferred_name_pattern", "XVF3800", path),
         sample_rate_hz=_get_int(s, "sample_rate_hz", 16000, path, 1, 384000),
-        channels=_get_int(s, "channels", 6, path, 1, 64),
+        channels=channels,
+        raw_channels=tuple(raw),
+        geometry_path=_get_str(s, "geometry_path", "", path),
     )
 
 
